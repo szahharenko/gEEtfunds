@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Geetfunds — оценка грантов</title>
+<style>
+  body { font: 16px/1.5 system-ui, -apple-system, sans-serif; max-width: 900px; margin: 2em auto; padding: 0 1em; color: #222; }
+  h1 { font-size: 1.6em; margin-bottom: 0.4em; }
+  form { display: flex; gap: 0.5em; margin: 1em 0; flex-wrap: wrap; }
+  input[type="text"] { flex: 1; min-width: 200px; padding: 0.6em 0.8em; font-size: 1em; border: 1px solid #ccc; border-radius: 6px; }
+  select, button { padding: 0.6em 1em; font-size: 1em; border: 1px solid #ccc; border-radius: 6px; background: #fff; cursor: pointer; }
+  button { background: #1a73e8; color: #fff; border-color: #1a73e8; }
+  button:disabled { opacity: 0.6; cursor: wait; }
+  #result { margin-top: 1.5em; padding: 1em 1.5em; background: #fafafa; border: 1px solid #eee; border-radius: 8px; }
+  #result table { border-collapse: collapse; margin: 1em 0; width: 100%; }
+  #result th, #result td { border: 1px solid #ddd; padding: 0.4em 0.7em; text-align: left; }
+  #result th { background: #f0f0f0; }
+  #result code { background: #eee; padding: 0 0.3em; border-radius: 3px; font-size: 0.9em; }
+  #result pre { background: #f3f3f3; padding: 0.6em 0.8em; border-radius: 6px; overflow-x: auto; }
+  .meta { color: #888; font-size: 0.85em; margin-top: 1.5em; padding-top: 1em; border-top: 1px solid #eee; }
+  .error { color: #c00; }
+  .spinner { display: inline-block; animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<h1>Geetfunds — оценка эстонских компаний на гранты</h1>
+<p>Введи 8-значный регистрационный код или название компании.</p>
+
+<form id="f">
+  <input type="text" id="company" placeholder="12853618 или HIGHWAY ENGINEERING OÜ" required autocomplete="off" value="12853618">
+  <select id="language">
+    <option value="ru">RU</option>
+    <option value="en">EN</option>
+  </select>
+  <button type="submit" id="btn">Оценить</button>
+</form>
+
+<div id="result" hidden></div>
+
+<!-- Markdown → HTML рендерер; ~30KB, грузится с CDN -->
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+<script>
+const f = document.getElementById('f');
+const btn = document.getElementById('btn');
+const result = document.getElementById('result');
+
+f.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const company = document.getElementById('company').value.trim();
+  const language = document.getElementById('language').value;
+
+  btn.disabled = true;
+  btn.textContent = 'Думаю…';
+  result.hidden = false;
+  result.className = '';
+  result.innerHTML = '<span class="spinner">⏳</span> Запрашиваю Inforegister и Claude (10–15 сек при первом запросе, мгновенно если в кеше)…';
+
+  try {
+    const r = await fetch('./', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ company, language }),
+    });
+    const body = await r.json();
+    if (!r.ok) {
+      result.className = 'error';
+      result.textContent = `Ошибка ${r.status}: ${body.error || JSON.stringify(body)}`;
+      return;
+    }
+    // Render the markdown verdict properly
+    const html = marked.parse(body.verdict_markdown || '');
+    const meta = `
+      <div class="meta">
+        <b>${body.company_name}</b> · ${body.model}
+        · ${body.cached ? 'из кеша' : 'свежий запрос'}
+        · ${body.usage?.input_tokens || 0} in / ${body.usage?.output_tokens || 0} out tokens
+        · <a href="${body.source_url}" target="_blank" rel="noopener">Inforegister</a>
+      </div>`;
+    result.innerHTML = html + meta;
+  } catch (err) {
+    result.className = 'error';
+    result.textContent = 'Сетевая ошибка: ' + err.message;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Оценить';
+  }
+});
+</script>
+
+</body>
+</html>

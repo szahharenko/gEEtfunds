@@ -1,0 +1,20 @@
+# Route every request inside /geetfunds/ to index.php, so the proxy can
+# inspect $_SERVER['REQUEST_URI'] and dispatch on /score, /health, etc.
+RewriteEngine On
+RewriteBase /geetfunds/
+
+# Skip rewrite for index.php itself, .htaccess, and config.php — they're
+# either the target or blocked entirely.
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)$ index.php [QSA,L]
+
+# Belt-and-braces: deny direct access to config.* and .htaccess.
+<FilesMatch "^(config\.php|config\.example\.php|\.htaccess|README\.md)$">
+    Require all denied
+</FilesMatch>
+
+# Reasonable defaults
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
