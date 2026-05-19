@@ -201,7 +201,7 @@ async def cache_stats(_: None = Depends(verify_api_key)) -> CacheStatsResponse:
 @app.delete("/cache/{reg_code}", response_model=DeleteCacheResponse)
 async def cache_invalidate(
     reg_code: str,
-    language: str | None = Query(default=None, pattern="^(en|ru)$"),
+    language: str | None = Query(default=None, pattern="^(en|ru|et)$"),
     _: None = Depends(verify_api_key),
 ) -> DeleteCacheResponse:
     if not reg_code.isdigit() or len(reg_code) != 8:

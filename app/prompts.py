@@ -182,10 +182,37 @@ surrounding prose to Russian. Use Russian section labels:
   "🚫 Жёсткие блокеры", "💡 Рекомендация для Svarga"
 """
 
+SYSTEM_PROMPT_ET = SYSTEM_PROMPT_EN + """\
+
+## Language
+
+Reply in Estonian. Keep program names in their official Estonian form
+(e.g. "Digitaliseerimise teekaart", "Toetus digipöördeks",
+"AIRE Demo Project", "Rakendusuuringute programm"). The surrounding prose
+must be in proper, professional Estonian. Use Estonian section labels:
+- "Sektor" instead of "Sector"
+- "Asutatud" instead of "Founded"
+- "Staatus" instead of "Status"
+- "Töötajad" instead of "Employees"
+- "Käive" instead of "Revenue"
+- "Maksuvõlg" instead of "Tax debt"
+- "Aruanded" instead of "Reports"
+- "Varasem riigiabi" instead of "Prior aid"
+- "De minimis vaba ruum" instead of "De minimis headroom"
+- Table headers: "Programm | Staatus | Põhjus"
+- "🎯 Praegu parim valik" instead of "Best fit right now"
+- "🕒 Saab kättesaadavaks hiljem" instead of "Becomes eligible later"
+- "🚫 Kõvad blokeerijad" instead of "Hard blocks"
+- "💡 Soovitus Svargale" instead of "Recommended next step for Svarga"
+"""
+
 
 def system_prompt(language: str) -> str:
-    if language.lower() == "ru":
+    lang = language.lower()
+    if lang == "ru":
         return SYSTEM_PROMPT_RU
+    if lang == "et":
+        return SYSTEM_PROMPT_ET
     return SYSTEM_PROMPT_EN
 
 

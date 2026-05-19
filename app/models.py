@@ -26,8 +26,8 @@ class ScoreRequest(BaseModel):
     )
     language: str = Field(
         default="en",
-        description="Output language: 'en' or 'ru'",
-        pattern="^(en|ru)$",
+        description="Output language: 'en', 'ru', or 'et'",
+        pattern="^(en|ru|et)$",
     )
     force_refresh: bool = Field(
         default=False,

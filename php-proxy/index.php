@@ -114,7 +114,7 @@ if (!is_array($json) || !isset($json['company']) || !is_string($json['company'])
 
 $company  = trim($json['company']);
 $language = ($json['language'] ?? 'ru');
-if (!in_array($language, ['en', 'ru'], true)) $language = 'ru';
+if (!in_array($language, ['en', 'ru', 'et'], true)) $language = 'ru';
 
 if ($company === '' || strlen($company) > 200) {
     http_response_code(400);
