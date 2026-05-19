@@ -11,8 +11,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app ./app
 
-EXPOSE 8000
-
-# Honour $PORT (Railway, Fly, Render set it dynamically). Falls back to 8000
-# for plain `docker run` / docker-compose.
+# No EXPOSE — Railway / Fly / Render use $PORT (dynamic) and detect the
+# listening port automatically. For local docker-compose we map host:8000 →
+# container:8000 explicitly in compose.yml, and uvicorn falls back to 8000
+# when $PORT is unset.
 CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
